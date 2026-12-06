@@ -1,0 +1,5 @@
+- Wire routes
+- Setup controller
+- Setup passport and auth
+- Setup JWT
+- Setup prisma / tables /schema

@@ -23,3 +23,4 @@ Should likes and comments have their own tables?
 - Likes are managed within their parent record.
 - Comments are managed independently.
 - Additional like metadata may require a separate table later.
+- Likes uniqueness will require additional verification as postgresql doesn't natively support arrays with only unique items
