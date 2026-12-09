@@ -1,5 +1,2 @@
-- Wire routes
-- Setup controller
-- Setup passport and auth
-- Setup JWT
-- Setup prisma / tables /schema
+- setup controllers
+- implement refresh tokens for jwt
