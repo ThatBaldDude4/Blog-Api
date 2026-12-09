@@ -1,0 +1,26 @@
+###
+# @name sign-up
+POST http://localhost:8000/sign-up 
+Content-Type: application/json
+
+{
+    "username": "test",
+    "password": "password"
+}
+
+###
+# @name login
+
+POST http://localhost:8000/login 
+Content-Type: application/json
+
+{
+    "username": "test",
+    "password": "passwordd"
+}
+
+###
+
+GET http://localhost:8000/posts
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
