@@ -4,80 +4,96 @@ import jwt from "jsonwebtoken";
 import "dotenv/config";
 
 
-const signupController = [
-    async (req, res) => {
+const signupController = async (req, res) => {
 
-        const { username, password } = req.body;
-        try {
-            const hashedPassword = await bcrypt.hash(password, 10);
-            const user = await prisma.user.create({
-                data: {
-                    username,
-                    password_hash: hashedPassword
-                }
-            })
-
-            return res.status(201).json({
-                message: "User created successfully"
-            });
-
-        }catch(err) {
-            if (err.code = "P2002") {
-                return res.status(409).json({
-                    message: "Username already exists"
-                });
+    const { username, password } = req.body;
+    try {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const user = await prisma.user.create({
+            data: {
+                username,
+                password_hash: hashedPassword
             }
-            throw err;
-        }
-    }
-];
+        })
 
-const loginController = [
-    // form validation here
-    
-    async (req, res) => {
-        const { username, password } = req.body;
-
-        const user = await prisma.user.findUnique({
-            where: {
-                username
-            }
+        return res.status(201).json({
+            message: "User created successfully"
         });
 
-        if (!user) {
+    }catch(err) {
+        if (err.code = "P2002") {
             return res.status(409).json({
-                message: "User doesn't exist"
+                message: "Username already exists"
             });
-        };
-
-        const match = await bcrypt.compare(password, user.password_hash);
-
-        if (!match) {
-            return res.status(409).json({
-                message: "Incorrect Password"
-            })
-        };
-
-        const accessToken = jwt.sign(
-            {
-                id: user.id,
-                username: user.username
-            }, 
-            process.env.TOKEN_SECRET_KEY,
-            { expiresIn: "1h"}
-        );
-
-        return res.json({
-            accessToken: accessToken
-        })
+        }
+        throw err;
     }
-]
+}
 
-const newPostController = [
-    
-]
+const loginController = async (req, res) => {
+    const { username, password } = req.body;
+
+    const user = await prisma.user.findUnique({
+        where: {
+            username
+        }
+    });
+
+    if (!user) {
+        return res.status(409).json({
+            message: "User doesn't exist"
+        });
+    };
+
+    const match = await bcrypt.compare(password, user.password_hash);
+
+    if (!match) {
+        return res.status(409).json({
+            message: "Incorrect Password"
+        })
+    };
+
+    const accessToken = jwt.sign(
+        {
+            id: user.id,
+            username: user.username
+        }, 
+        process.env.TOKEN_SECRET_KEY,
+        { expiresIn: "1h"}
+    );
+
+    return res.json({
+        accessToken: accessToken
+    })
+}
+
+const newPostController = async (req, res) => {
+    const { title, text } = req.body;
+    console.log(req.user);
+    const post = await prisma.post.create({
+        data: {
+            title,
+            text,
+            user_id: req.user.id
+        }
+    })
+
+    res.status(201).json(post)
+}
+
+const allPostController = async (req, res) => {
+    const posts = await prisma.post.findMany({
+        where: {
+            user_id: req.user.id
+        }
+    });
+
+    return res.status(201).json(posts);
+}
 
 export {
     signupController,
-    loginController
+    loginController,
+    newPostController,
+    allPostController
 }
