@@ -4,13 +4,19 @@ import {
     loginController
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
+import {
+    userAuthValidation,
+    newCommentsValidation,
+    newPostsValidation,
+    validate
+} from "./utils/middleware/validation.js";
 
 const router = Router();
 
 // user access
-router.post("/login", loginController);
+router.post("/login", validate(userAuthValidation), loginController);
 
-router.post("/sign-up", signupController)
+router.post("/sign-up", validate(userAuthValidation), signupController)
 
 router.post("/logout", (req, res) => {
     return res.status(501).json({

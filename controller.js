@@ -3,11 +3,11 @@ import { prisma } from "./lib/prisma.js";
 import jwt from "jsonwebtoken";
 import "dotenv/config";
 
-const signupController = [
-    // add validation here for username and password
-    async (req, res) => {
-        const { username, password } = req.body;
 
+const signupController = [
+    async (req, res) => {
+
+        const { username, password } = req.body;
         try {
             const hashedPassword = await bcrypt.hash(password, 10);
             const user = await prisma.user.create({
@@ -71,6 +71,10 @@ const loginController = [
             accessToken: accessToken
         })
     }
+]
+
+const newPostController = [
+    
 ]
 
 export {

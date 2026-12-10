@@ -4,8 +4,8 @@ POST http://localhost:8000/sign-up
 Content-Type: application/json
 
 {
-    "username": "test",
-    "password": "password"
+    "username": "",
+    "password": ""
 }
 
 ###
@@ -15,8 +15,7 @@ POST http://localhost:8000/login
 Content-Type: application/json
 
 {
-    "username": "test",
-    "password": "passwordd"
+    "username": "test"
 }
 
 ###
