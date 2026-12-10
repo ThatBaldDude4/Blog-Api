@@ -3,7 +3,8 @@ import {
     signupController,
     loginController,
     newPostController,
-    allPostController
+    allPostController,
+    singlePostController
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
 import {
@@ -29,11 +30,7 @@ router.post("/logout", (req, res) => {
 // routes for post(s)
 router.get("/posts", authenticateToken, allPostController);
 
-router.get("/posts/:id", authenticateToken ,(req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.get("/posts/:id", authenticateToken , singlePostController);
 
 router.post("/posts", validate(newPostsValidation), authenticateToken , newPostController);
 

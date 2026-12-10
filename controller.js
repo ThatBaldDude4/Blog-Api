@@ -89,11 +89,29 @@ const allPostController = async (req, res) => {
     });
 
     return res.status(201).json(posts);
+};
+
+// need to test
+const singlePostController = async (req, res) => {
+    const postId = Number(req.params.id);
+    const post = await prisma.post.findUnique({
+        where: {
+            user_id: req.user.id,
+            id: postId
+        }
+    });
+
+    return res.status(201).json(post);
+}
+
+const newCommentController = async (req, res) => {
+    
 }
 
 export {
     signupController,
     loginController,
     newPostController,
-    allPostController
+    allPostController,
+    singlePostController
 }
