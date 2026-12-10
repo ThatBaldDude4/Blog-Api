@@ -4,8 +4,8 @@ POST http://localhost:8000/sign-up
 Content-Type: application/json
 
 {
-    "username": "",
-    "password": ""
+    "username": "test",
+    "password": "password"
 }
 
 ###
@@ -15,11 +15,24 @@ POST http://localhost:8000/login
 Content-Type: application/json
 
 {
-    "username": "test"
+    "username": "test",
+    "password": "password"
 }
 
 ###
+# @name posts 
 
 GET http://localhost:8000/posts
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
+
+###
+
+POST http://localhost:8000/posts
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "title": "3 Title Test",
+    "text": "This is my 3 attempt at sending this request after routing "
+}
