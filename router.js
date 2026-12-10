@@ -1,7 +1,9 @@
 import { Router } from "express";
 import {
     signupController,
-    loginController
+    loginController,
+    newPostController,
+    allPostController
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
 import {
@@ -25,11 +27,7 @@ router.post("/logout", (req, res) => {
 });
 
 // routes for post(s)
-router.get("/posts", authenticateToken, (req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.get("/posts", authenticateToken, allPostController);
 
 router.get("/posts/:id", authenticateToken ,(req, res) => {
     return res.status(501).json({
@@ -37,11 +35,7 @@ router.get("/posts/:id", authenticateToken ,(req, res) => {
     });
 });
 
-router.post("/posts", validate(newPostsValidation), (req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.post("/posts", validate(newPostsValidation), authenticateToken , newPostController);
 
 router.patch("/posts/:id", validate(newPostsValidation), authenticateToken ,(req, res) => {
     return res.status(501).json({
