@@ -118,7 +118,7 @@ const updatePost = async (req, res) => {
     const { title, text } = req.body;
     const postId = Number(req.params.id);
     if (!Number.isInteger(postId) || postId <= 0) {
-        return res.status(400).json({ message: "Invalid comment id" });
+        return res.status(400).json({ message: "Invalid post id" });
     }
 
     const updatedPost = await prisma.post.update({
@@ -133,6 +133,50 @@ const updatePost = async (req, res) => {
     });
 
     return res.status(200).json(updatedPost);
+}
+
+const likePost = async (req, res) => {
+    const postId = Number(req.params.id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid post id" });
+    }
+
+    await prisma.post.update({
+        where: {
+            id: postId
+        },
+        data: {
+            likes: {
+                connect: {
+                    id: req.user.id
+                }
+            }
+        }
+    });
+
+    return res.sendStatus(204);
+}
+
+const unlikePost = async (req, res) => {
+    const postId = Number(req.params.id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid comment id" });
+    }
+
+    await prisma.post.update({
+        where: {
+            id: postId
+        },
+        data: {
+            likes: {
+                disconnect: {
+                    id: req.user.id
+                }
+            }
+        }
+    });
+
+    return res.sendStatus(204);
 }
 
 const deletePost = async (req, res) => {
@@ -256,5 +300,9 @@ export {
     allPostComments,
     deleteComment,
     deletePost,
-    updatePost
+    updatePost,
+    unlikeComment,
+    likeComment,
+    likePost,
+    unlikePost
 }
