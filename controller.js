@@ -85,6 +85,9 @@ const allPostController = async (req, res) => {
     const posts = await prisma.post.findMany({
         where: {
             user_id: req.user.id
+        },
+        include: {
+            comments: true
         }
     });
 
@@ -94,18 +97,40 @@ const allPostController = async (req, res) => {
 // need to test
 const singlePostController = async (req, res) => {
     const postId = Number(req.params.id);
+    if (!postId) {
+        return res.status(404).json({message: "Invalid post id"})
+    }
+
     const post = await prisma.post.findUnique({
         where: {
             user_id: req.user.id,
             id: postId
         }
     });
+    if (!post) {
+        return res.status(404).json({ message: "No post found"})
+    }
 
     return res.status(201).json(post);
 }
 
 const newCommentController = async (req, res) => {
-    
+    const postId = Number(req.params.id);
+    const { text } = req.body;
+    if (!postId) {newCommentController
+        return res.status(404).json({message: "Invalid post id"})
+    };
+
+    const comment = await prisma.comment.create({
+        data: {
+            text,
+            post_id: postId,
+            user_id: req.user.id
+        }
+    });
+    if (!comment) {return res.status(404).json({message: "something went wrong please try again"})};
+
+    return res.status(201).json(comment);
 }
 
 export {
@@ -113,5 +138,6 @@ export {
     loginController,
     newPostController,
     allPostController,
-    singlePostController
+    singlePostController,
+    newCommentController
 }
