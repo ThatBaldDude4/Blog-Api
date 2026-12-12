@@ -4,7 +4,8 @@ import {
     loginController,
     newPostController,
     allPostController,
-    singlePostController
+    singlePostController,
+    newCommentController
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
 import {
@@ -54,11 +55,8 @@ router.get("/posts/:id/comments", authenticateToken , (req, res) => {
     });
 });
 
-router.post("/posts/:id/comment", validate(newCommentsValidation) , authenticateToken , (req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.post("/posts/:id/comment", validate(newCommentsValidation) , authenticateToken , newCommentController);
+
 router.delete("/posts/:id/comment", (req, res) => {
     return res.status(501).json({
         message: "Not implemented"
