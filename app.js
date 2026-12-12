@@ -13,6 +13,33 @@ app.get("/", (req, res) => {
 
 app.use(router);
 
+app.use((err, req, res, next) => {
+    if (err.code === "P2002") {
+        return res.status(409).json({
+            message: "Record already exists"
+        });
+    }
+
+    if (err.code === "P2003") {
+        return res.status(409).json({
+            message: "Foreign key constraint violation"
+        });
+    }
+
+    if (err.code === "P2025") {
+        return res.status(404).json({
+            message: "Record not found"
+        });
+    }
+
+    console.error(err);
+
+    return res.status(500).json({
+        message: "Internal server error"
+    });
+});
+
+
 app.listen(process.env.PORT, "0.0.0.0", (err) => {
     if (err) {
         throw err;
