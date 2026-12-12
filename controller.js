@@ -97,8 +97,8 @@ const allPostController = async (req, res) => {
 // need to test
 const singlePostController = async (req, res) => {
     const postId = Number(req.params.id);
-    if (!postId) {
-        return res.status(404).json({message: "Invalid post id"})
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid comment id" });
     }
 
     const post = await prisma.post.findUnique({
@@ -114,12 +114,28 @@ const singlePostController = async (req, res) => {
     return res.status(201).json(post);
 }
 
+const deletePost = async (req, res) => {
+    const postId = Number(req.params.id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid comment id" });
+    };
+
+    await prisma.post.delete({
+        where: {
+            id: postId,
+            user_id: req.user.id
+        }
+    })
+
+    return res.status(204).json({message: "comment deleted successfully"});
+}
+
 const newCommentController = async (req, res) => {
     const postId = Number(req.params.id);
     const { text } = req.body;
-    if (!postId) {newCommentController
-        return res.status(404).json({message: "Invalid post id"})
-    };
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid post id" });
+    }
 
     const comment = await prisma.comment.create({
         data: {
@@ -133,11 +149,46 @@ const newCommentController = async (req, res) => {
     return res.status(201).json(comment);
 }
 
+const allPostComments = async (req, res) => {
+    const postId = Number(req.params.id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid post id" });
+    }
+
+    const comments = await prisma.comment.findMany({
+        where: {
+            post_id: postId
+        }
+    });
+    if (!comments) {return res.status(404).json({message: "something went wrong please try again"})};
+
+    return res.status(20).json(comments);
+};
+
+const deleteComment = async (req, res) => {
+    const commentId = Number(req.params.id);
+    if (!Number.isInteger(commentId) || commentId <= 0) {
+        return res.status(400).json({ message: "Invalid comment id" });
+    }
+
+    await prisma.comment.delete({
+        where: {
+            id: commentId,
+            user_id: req.user.id
+        }
+    });
+
+    return res.status(204).json({message: "comment deleted successfully"});
+}
+
 export {
     signupController,
     loginController,
     newPostController,
     allPostController,
     singlePostController,
-    newCommentController
+    newCommentController,
+    allPostComments,
+    deleteComment,
+    deletePost
 }
