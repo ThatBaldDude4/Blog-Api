@@ -1,4 +1,4 @@
-import express, { application } from "express";
+import express from "express";
 import router from "./router.js";
 import "dotenv/config";
 
@@ -8,7 +8,14 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (req, res) => {
-    res.json("Home route");
+    return res.json({
+        name: "Blog API",
+        version: "1.0.0",
+        resources: {
+            posts: "/posts",
+            users: "/users"
+        }
+    });
 });
 
 app.use(router);
