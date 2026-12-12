@@ -22,6 +22,7 @@ import {
     newPostsValidation,
     validate
 } from "./utils/middleware/validation.js";
+import isAuthor from "./utils/middleware/isAuthor.js";
 
 const router = Router();
 
@@ -41,9 +42,9 @@ router.get("/posts", authenticateToken, allPostController);
 
 router.get("/posts/:id", authenticateToken , singlePostController);
 
-router.post("/posts", authenticateToken, validate(newPostsValidation) , newPostController);
+router.post("/posts", authenticateToken, isAuthor ,validate(newPostsValidation) , newPostController);
 
-router.patch("/posts/:id", authenticateToken , validate(newPostsValidation), updatePost);
+router.patch("/posts/:id", authenticateToken , isAuthor , validate(newPostsValidation), updatePost);
 
 router.delete("/posts/:id", authenticateToken , deletePost);
 
