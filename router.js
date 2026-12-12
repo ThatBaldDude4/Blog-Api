@@ -5,7 +5,10 @@ import {
     newPostController,
     allPostController,
     singlePostController,
-    newCommentController
+    newCommentController,
+    allPostComments,
+    deleteComment,
+    deletePost
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
 import {
@@ -41,27 +44,15 @@ router.patch("/posts/:id", validate(newPostsValidation), authenticateToken ,(req
     });
 });
 
-router.delete("/posts/:id", authenticateToken ,(req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.delete("/posts/:id", authenticateToken , deletePost);
 
 
 // routes for comments
-router.get("/posts/:id/comments", authenticateToken , (req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.get("/posts/:id/comments", authenticateToken , allPostComments);
 
-router.post("/posts/:id/comment", validate(newCommentsValidation) , authenticateToken , newCommentController);
+router.post("/posts/:id/comments", validate(newCommentsValidation) , authenticateToken , newCommentController);
 
-router.delete("/posts/:id/comment", (req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.delete("/comments/:id", authenticateToken ,deleteComment);
 
 
 // routes for likes
@@ -71,7 +62,7 @@ router.post("/comments/:id/likes", authenticateToken , (req, res) => {
     });
 });
 
-router.delete("/comment/:id/likes", authenticateToken , (req, res) => {
+router.delete("/comments/:id/likes", authenticateToken , (req, res) => {
     return res.status(501).json({
         message: "Not implemented"
     });
