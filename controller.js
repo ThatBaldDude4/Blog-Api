@@ -202,6 +202,50 @@ const deleteComment = async (req, res) => {
     return res.status(204).json({message: "comment deleted successfully"});
 }
 
+const likeComment = async (req, res) => {
+    const commentId = Number(req.params.id);
+    if (!Number.isInteger(commentId) || commentId <= 0) {
+        return res.status(400).json({ message: "Invalid comment id" });
+    };
+
+    await prisma.comment.update({
+        where: {
+            id: commentId
+        },
+        data: {
+            likes: {
+                connect: {
+                    id: req.user.id
+                }
+            }
+        }
+    });
+
+    res.sendStatus(204);
+};
+
+const unlikeComment = async (req, res) => {
+    const commentId = Number(req.params.id);
+    if (!Number.isInteger(commentId) || commentId <= 0) {
+        return res.status(400).json({ message: "Invalid comment id" });
+    };
+
+    await prisma.comment.update({
+        where: {
+            id: commentId
+        },
+        data: {
+            likes: {
+                disconnect: {
+                    id: req.user.id
+                }
+            }
+        }
+    });
+
+    res.sendStatus(204);
+}
+
 export {
     signupController,
     loginController,
