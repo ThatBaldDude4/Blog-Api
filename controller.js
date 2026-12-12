@@ -114,6 +114,27 @@ const singlePostController = async (req, res) => {
     return res.status(201).json(post);
 }
 
+const updatePost = async (req, res) => {
+    const { title, text } = req.body;
+    const postId = Number(req.params.id);
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid comment id" });
+    }
+
+    const updatedPost = await prisma.post.update({
+        where: {
+            id: postId,
+            user_id: req.user.id
+        },
+        data: {
+            title,
+            text
+        }
+    });
+
+    return res.status(200).json(updatedPost);
+}
+
 const deletePost = async (req, res) => {
     const postId = Number(req.params.id);
     if (!Number.isInteger(postId) || postId <= 0) {
@@ -190,5 +211,6 @@ export {
     newCommentController,
     allPostComments,
     deleteComment,
-    deletePost
+    deletePost,
+    updatePost
 }
