@@ -1,3 +1,5 @@
+
+// user routes
 ###
 # @name sign-up
 POST http://localhost:8000/sign-up 
@@ -7,7 +9,6 @@ Content-Type: application/json
     "username": "test",
     "password": "password"
 }
-
 
 
 ###
@@ -22,13 +23,34 @@ Content-Type: application/json
 }
 
 
+###
+# @name oneUser
+GET http://localhost:8000/user/self
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
 
+
+###
+# @name deleteUser
+
+DELETE http://localhost:8000/user/3
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "username": "test",
+    "password": "password"
+}
+
+
+
+
+// post routes
 ###
 # @name getPosts
 GET http://localhost:8000/posts
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
-
 
 
 ###
@@ -55,6 +77,7 @@ Content-Type: application/json
     "text": "heres my updated text its right here cant you see"
 }
 
+
 ###
 # @name deletePost
 
@@ -72,6 +95,7 @@ Content-Type: application/json
 
 
 
+// comment routes
 ###
 # @name newComment
 POST http://localhost:8000/posts/2/comments
@@ -82,6 +106,7 @@ Content-Type: application/json
     "text": "text"
 }
 
+
 ###
 # @name deleteComment
 
@@ -90,13 +115,11 @@ Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
 
 
-
 ###
 # @name likeComment
 POST http://localhost:8000/comments/15/likes
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
-
 
 
 ###

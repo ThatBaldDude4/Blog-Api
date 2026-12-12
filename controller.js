@@ -94,7 +94,6 @@ const allPostController = async (req, res) => {
     return res.status(201).json(posts);
 };
 
-// need to test
 const singlePostController = async (req, res) => {
     const postId = Number(req.params.id);
     if (!Number.isInteger(postId) || postId <= 0) {
@@ -290,6 +289,85 @@ const unlikeComment = async (req, res) => {
     res.sendStatus(204);
 }
 
+const getSelf = async (req, res) => {
+    const user = await prisma.user.findUnique({
+        where: {
+            id: req.user.id
+        },
+        select: {
+            username: true,
+            is_author: true,
+            liked_posts: {
+                select: {
+                    id: true
+                }
+            },
+            liked_comments: {
+                select: {
+                    id: true
+                }
+            }
+        }
+    });
+
+    return res.status(200).json(user);
+};
+
+const userController = async (req, res) => {
+    const userId = Number(req.params.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({ message: "Invalid user id" });
+    };
+
+    const user = await prisma.user.findUnique({
+        where: {
+            id: userId
+        },
+        select: {
+            username: true,
+            is_author: true
+        }
+    });
+
+    return res.status(200).json(user);
+}
+
+const deleteUser = async (req, res) => {
+    const { username, password } = req.body;
+    const userId = Number(req.params.id);
+    if (!Number.isInteger(userId) || userId <= 0) {
+        return res.status(400).json({ message: "Invalid user id" });
+    };
+    if (userId !== req.user.id) {
+        return res.status(403).json({message: "user does not match"})
+    };
+
+    const requestedUser = await prisma.user.findUnique({
+        where: {
+            username,
+            id: userId
+        },
+        select: {
+            password_hash: true
+        }
+    });
+
+    const match = await bcrypt.compare(password, requestedUser.password_hash);
+
+    if (!match) {
+        return res.status(403).json({message: "Invalid password"});
+    };
+
+    await prisma.user.delete({
+        where: {
+            id: req.user.id,
+            username
+        }
+    });
+
+    return res.status(200).json({message: "User deleted successfully"});
+};
+
 export {
     signupController,
     loginController,
@@ -304,5 +382,8 @@ export {
     unlikeComment,
     likeComment,
     likePost,
-    unlikePost
+    unlikePost,
+    getSelf,
+    userController,
+    deleteUser
 }

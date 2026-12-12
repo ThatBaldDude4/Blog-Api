@@ -13,7 +13,10 @@ import {
     likeComment,
     unlikeComment,
     unlikePost,
-    likePost
+    likePost,
+    getSelf,
+    userController,
+    deleteUser
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
 import {
@@ -65,5 +68,13 @@ router.delete("/comments/:id/likes", authenticateToken , unlikeComment);
 router.post("/posts/:id/likes", authenticateToken , likePost);
 
 router.delete("/posts/:id/likes", authenticateToken , unlikePost);
+
+
+// routes for users
+router.get("/user/self", authenticateToken, getSelf)
+
+router.get("/user/:id", authenticateToken, userController )
+
+router.delete("/user/:id", authenticateToken, validate(userAuthValidation), deleteUser )
 
 export default router;
