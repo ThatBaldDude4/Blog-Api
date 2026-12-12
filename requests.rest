@@ -8,6 +8,8 @@ Content-Type: application/json
     "password": "password"
 }
 
+
+
 ###
 # @name login
 
@@ -19,15 +21,18 @@ Content-Type: application/json
     "password": "password"
 }
 
-###
-# @name posts 
 
+
+###
+# @name getPosts
 GET http://localhost:8000/posts
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
 
-###
 
+
+###
+# @name createPost
 POST http://localhost:8000/posts
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
@@ -36,3 +41,66 @@ Content-Type: application/json
     "title": "3 Title Test",
     "text": "This is my 3 attempt at sending this request after routing "
 }
+
+
+###
+# @name updatePost
+
+PATCH http://localhost:8000/posts/2
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "title": "updated title",
+    "text": "heres my updated text its right here cant you see"
+}
+
+###
+# @name deletePost
+
+DELETE http://localhost:8000/posts/3
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+###
+# @name singlePost
+GET http://localhost:8000/posts/2
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+
+
+###
+# @name newComment
+POST http://localhost:8000/posts/2/comments
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "text": "text"
+}
+
+###
+# @name deleteComment
+
+DELETE http://localhost:8000/comments/14
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+
+###
+# @name likeComment
+POST http://localhost:8000/comments/15/likes
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+
+###
+# @name unlikeComment
+DELETE http://localhost:8000/comments/15/likes
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
