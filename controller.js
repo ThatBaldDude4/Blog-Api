@@ -69,7 +69,7 @@ const loginController = async (req, res) => {
 
 const newPostController = async (req, res) => {
     const { title, text } = req.body;
-    console.log(req.user);
+    
     const post = await prisma.post.create({
         data: {
             title,
@@ -84,7 +84,8 @@ const newPostController = async (req, res) => {
 const allPostController = async (req, res) => {
     const posts = await prisma.post.findMany({
         where: {
-            user_id: req.user.id
+            user_id: req.user.id,
+            published: true
         },
         include: {
             comments: true
@@ -93,6 +94,42 @@ const allPostController = async (req, res) => {
 
     return res.status(201).json(posts);
 };
+
+const unpublishedPostsController = async (req, res) => {
+    const posts = await prisma.post.findMany({
+        where: {
+            user_id: req.user.id,
+            published: false
+        }
+    });
+
+    return res.status(200).json(posts);
+}
+
+const updatePublication = async (req, res) => {
+    const postId = Number(req.params.id);
+    const { published } = req.body
+
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return res.status(400).json({ message: "Invalid post id" });
+    };
+
+    if (typeof published !== "boolean") {
+        return res.status(400).json({ message: "Invalid publication status" });
+    }
+
+    const post = await prisma.post.update({
+        where: {
+            id: postId,
+            user_id: req.user.id
+        },
+        data: {
+            published: published
+        }
+    });
+
+    return res.status(200).json(post);
+}
 
 const singlePostController = async (req, res) => {
     const postId = Number(req.params.id);
@@ -132,7 +169,7 @@ const updatePost = async (req, res) => {
     });
 
     return res.status(200).json(updatedPost);
-}
+};
 
 const likePost = async (req, res) => {
     const postId = Number(req.params.id);
@@ -385,5 +422,7 @@ export {
     unlikePost,
     getSelf,
     userController,
-    deleteUser
+    deleteUser,
+    unpublishedPostsController,
+    updatePublication,
 }

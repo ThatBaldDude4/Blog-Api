@@ -127,3 +127,49 @@ Content-Type: application/json
 DELETE http://localhost:8000/comments/15/likes
 Authorization: Bearer {{login.response.body.accessToken}}
 Content-Type: application/json
+
+
+
+// publication routes
+###
+# @name getUnpublishedPosts
+
+GET http://localhost:8000/posts/unpublished
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+###
+# @name publishPost
+
+PATCH http://localhost:8000/posts/18/publication
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "published": true
+}
+
+
+###
+# @name unpublishPost
+
+PATCH http://localhost:8000/posts/17/publication
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "published": false
+}
+
+0
+###
+# @name invalidPublicationStatus
+
+PATCH http://localhost:8000/posts/2/publication
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "published": "false"
+}

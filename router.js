@@ -16,7 +16,9 @@ import {
     likePost,
     getSelf,
     userController,
-    deleteUser
+    deleteUser,
+    updatePublication,
+    unpublishedPostsController
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
 import {
@@ -43,11 +45,15 @@ router.post("/logout", (req, res) => {
 // routes for post(s)
 router.get("/posts", authenticateToken, allPostController);
 
+router.get("/posts/unpublished", authenticateToken, unpublishedPostsController);
+
 router.get("/posts/:id", authenticateToken , singlePostController);
 
 router.post("/posts", authenticateToken, isAuthor ,validate(newPostsValidation) , newPostController);
 
 router.patch("/posts/:id", authenticateToken , isAuthor , validate(newPostsValidation), updatePost);
+
+router.patch("/posts/:id/publication", authenticateToken, isAuthor, updatePublication)
 
 router.delete("/posts/:id", authenticateToken , deletePost);
 
