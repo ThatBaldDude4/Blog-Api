@@ -1,0 +1,113 @@
+// user routes
+###
+# @name sign-up
+POST http://localhost:8000/sign-up 
+Content-Type: application/json
+
+{
+    "username": "test",
+    "password": "password"
+}
+
+
+###
+# @name login
+
+POST http://localhost:8000/login 
+Content-Type: application/json
+
+{
+    "username": "author",
+    "password": "password"
+}
+
+// post routes
+###
+# @name getPosts
+GET http://localhost:8000/posts
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+###
+# @name createPost
+POST http://localhost:8000/posts
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "title": "Author Post",
+    "text": "This is text for a post created by author 2 "
+}
+
+
+###
+# @name updatePost
+
+PATCH http://localhost:8000/posts/2
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "title": "updated title",
+    "text": "heres my updated text its right here cant you see"
+}
+
+
+###
+# @name deletePost
+
+DELETE http://localhost:8000/posts/3
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+###
+# @name singlePost
+GET http://localhost:8000/posts/2
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+// publication routes
+###
+# @name getUnpublishedPosts
+
+GET http://localhost:8000/posts/unpublished
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+
+###
+# @name publishPost
+
+PATCH http://localhost:8000/posts/20/publication
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "published": true
+}
+
+
+###
+# @name unpublishPost
+
+PATCH http://localhost:8000/posts/20/publication
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "published": false
+}
+
+
+###
+# @name invalidPublicationStatus
+
+PATCH http://localhost:8000/posts/2/publication
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{
+    "published": "false"
+}

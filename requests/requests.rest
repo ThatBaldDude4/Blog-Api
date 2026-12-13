@@ -1,0 +1,195 @@
+
+# ==========================================
+# VARIABLES
+# ==========================================
+
+@baseUrl = http://localhost:8000
+@postId = 17
+@commentId = 15
+@userId = 3
+
+@newPostId = {{createPost.response.body.id}}
+
+@username = test
+@password = password
+@token = {{login.response.body.accessToken}}
+
+
+# ==========================================
+# AUTHENTICATION
+# ==========================================
+
+### Sign up
+# @name signUp
+POST {{baseUrl}}/sign-up
+Content-Type: application/json
+
+{
+    "username": "{{username}}",
+    "password": "{{password}}"
+}
+
+
+### Login
+# @name login
+POST {{baseUrl}}/login
+Content-Type: application/json
+
+{
+    "username": "{{username}}",
+    "password": "{{password}}"
+}
+
+
+# ==========================================
+# USERS
+# ==========================================
+
+### Get current user
+# @name oneUser
+GET {{baseUrl}}/user/self
+Authorization: Bearer {{token}}
+
+
+### Delete user
+# @name deleteUser
+DELETE {{baseUrl}}/user/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "username": "{{username}}",
+    "password": "{{password}}"
+}
+
+
+# ==========================================
+# POSTS
+# ==========================================
+
+### Get all posts
+# @name getPosts
+GET {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+
+
+### Get single post
+# @name singlePost
+GET {{baseUrl}}/posts/{{postId}}
+Authorization: Bearer {{token}}
+
+
+### Create post
+# @name createPost
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "title": "3 Title Test",
+    "text": "This is my 3 attempt at sending this request after routing "
+}
+
+
+### Update post
+# @name updatePost
+PATCH {{baseUrl}}/posts/{{postId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "title": "updated title",
+    "text": "heres my updated text its right here cant you see"
+}
+
+
+### Delete post
+# @name deletePost
+DELETE {{baseUrl}}/posts/{{postId}}
+Authorization: Bearer {{token}}
+
+
+# ==========================================
+# COMMENTS
+# ==========================================
+
+### Get all comments on a post
+# @name allPostComments
+GET {{baseUrl}}/posts/{{postId}}/comments
+Authorization: Bearer {{token}}
+
+
+### Create comment
+# @name newComment
+POST {{baseUrl}}/posts/{{postId}}/comments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "text": "text for comment"
+}
+
+
+### Delete comment
+# @name deleteComment
+DELETE {{baseUrl}}/comments/{{commentId}}
+Authorization: Bearer {{token}}
+
+
+# ==========================================
+# COMMENT LIKES
+# ==========================================
+
+### Like comment
+# @name likeComment
+POST {{baseUrl}}/comments/{{commentId}}/likes
+Authorization: Bearer {{token}}
+
+
+### Unlike comment
+# @name unlikeComment
+DELETE {{baseUrl}}/comments/{{commentId}}/likes
+Authorization: Bearer {{token}}
+
+
+# ==========================================
+# PUBLICATION
+# ==========================================
+
+### Get unpublished posts
+# @name getUnpublishedPosts
+GET {{baseUrl}}/posts/unpublished
+Authorization: Bearer {{token}}
+
+
+### Publish post
+# @name publishPost
+PATCH {{baseUrl}}/posts/{{postId}}/publication
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "published": true
+}
+
+
+### Unpublish post
+# @name unpublishPost
+PATCH {{baseUrl}}/posts/{{postId}}/publication
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "published": false
+}
+
+
+### Test invalid publication status
+# @name invalidPublicationStatus
+PATCH {{baseUrl}}/posts/{{postId}}/publication
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "published": "false"
+}
