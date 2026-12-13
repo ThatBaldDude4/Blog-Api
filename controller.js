@@ -5,29 +5,19 @@ import "dotenv/config";
 
 
 const signupController = async (req, res) => {
-
     const { username, password } = req.body;
-    try {
-        const hashedPassword = await bcrypt.hash(password, 10);
-        const user = await prisma.user.create({
-            data: {
-                username,
-                password_hash: hashedPassword
-            }
-        })
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-        return res.status(201).json({
-            message: "User created successfully"
-        });
-
-    }catch(err) {
-        if (err.code = "P2002") {
-            return res.status(409).json({
-                message: "Username already exists"
-            });
+    const user = await prisma.user.create({
+        data: {
+            username,
+            password_hash: hashedPassword
         }
-        throw err;
-    }
+    })
+
+    return res.status(201).json({
+        message: "User created successfully"
+    });
 }
 
 const loginController = async (req, res) => {
@@ -69,7 +59,7 @@ const loginController = async (req, res) => {
 
 const newPostController = async (req, res) => {
     const { title, text } = req.body;
-    
+
     const post = await prisma.post.create({
         data: {
             title,
@@ -84,7 +74,6 @@ const newPostController = async (req, res) => {
 const allPostController = async (req, res) => {
     const posts = await prisma.post.findMany({
         where: {
-            user_id: req.user.id,
             published: true
         },
         include: {
@@ -92,7 +81,7 @@ const allPostController = async (req, res) => {
         }
     });
 
-    return res.status(201).json(posts);
+    return res.status(200).json(posts);
 };
 
 const unpublishedPostsController = async (req, res) => {
@@ -124,7 +113,8 @@ const updatePublication = async (req, res) => {
             user_id: req.user.id
         },
         data: {
-            published: published
+            published: published,
+            published_at: published ? new Date() : null
         }
     });
 
@@ -134,20 +124,23 @@ const updatePublication = async (req, res) => {
 const singlePostController = async (req, res) => {
     const postId = Number(req.params.id);
     if (!Number.isInteger(postId) || postId <= 0) {
-        return res.status(400).json({ message: "Invalid comment id" });
+        return res.status(400).json({ message: "Invalid post id" });
     }
 
     const post = await prisma.post.findUnique({
         where: {
-            user_id: req.user.id,
-            id: postId
+            id: postId,
+            OR: [
+                {user_id: req.user.id},
+                {published: true}
+            ]
         }
     });
     if (!post) {
         return res.status(404).json({ message: "No post found"})
     }
 
-    return res.status(201).json(post);
+    return res.status(200).json(post);
 }
 
 const updatePost = async (req, res) => {
@@ -196,7 +189,7 @@ const likePost = async (req, res) => {
 const unlikePost = async (req, res) => {
     const postId = Number(req.params.id);
     if (!Number.isInteger(postId) || postId <= 0) {
-        return res.status(400).json({ message: "Invalid comment id" });
+        return res.status(400).json({ message: "Invalid post id" });
     }
 
     await prisma.post.update({
@@ -218,7 +211,7 @@ const unlikePost = async (req, res) => {
 const deletePost = async (req, res) => {
     const postId = Number(req.params.id);
     if (!Number.isInteger(postId) || postId <= 0) {
-        return res.status(400).json({ message: "Invalid comment id" });
+        return res.status(400).json({ message: "Invalid post id" });
     };
 
     await prisma.post.delete({
@@ -241,11 +234,22 @@ const newCommentController = async (req, res) => {
     const comment = await prisma.comment.create({
         data: {
             text,
-            post_id: postId,
-            user_id: req.user.id
+            post: {
+                connect: {
+                    id: postId,
+                    OR: [
+                        { published: true },
+                        { user_id: req.user.id }
+                    ]
+                }
+            },
+            author: {
+                connect: {
+                    id: req.user.id
+                }
+            }
         }
     });
-    if (!comment) {return res.status(404).json({message: "something went wrong please try again"})};
 
     return res.status(201).json(comment);
 }
@@ -258,12 +262,17 @@ const allPostComments = async (req, res) => {
 
     const comments = await prisma.comment.findMany({
         where: {
-            post_id: postId
+            post_id: postId,
+            post: {
+                OR: [
+                    { published: true},
+                    { user_id: req.user.id}
+                ]
+            }
         }
     });
-    if (!comments) {return res.status(404).json({message: "something went wrong please try again"})};
 
-    return res.status(20).json(comments);
+    return res.status(200).json(comments);
 };
 
 const deleteComment = async (req, res) => {
@@ -290,7 +299,13 @@ const likeComment = async (req, res) => {
 
     await prisma.comment.update({
         where: {
-            id: commentId
+            id: commentId,
+            post: {
+                OR: [
+                    { published: true},
+                    { user_id: req.user.id}
+                ]
+            }
         },
         data: {
             likes: {
@@ -312,7 +327,13 @@ const unlikeComment = async (req, res) => {
 
     await prisma.comment.update({
         where: {
-            id: commentId
+            id: commentId,
+            post: {
+                OR: [
+                    { published: true},
+                    { user_id: req.user.id}
+                ]
+            }
         },
         data: {
             likes: {
@@ -365,6 +386,7 @@ const userController = async (req, res) => {
             is_author: true
         }
     });
+    if (!user) { return res.status(404).json({ message: "User not found" })};
 
     return res.status(200).json(user);
 }
@@ -388,6 +410,7 @@ const deleteUser = async (req, res) => {
             password_hash: true
         }
     });
+    if (!requestedUser) { return res.sendStatus(400)};
 
     const match = await bcrypt.compare(password, requestedUser.password_hash);
 
