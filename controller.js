@@ -30,7 +30,7 @@ const loginController = async (req, res) => {
     });
 
     if (!user) {
-        return res.status(409).json({
+        return res.status(401).json({
             message: "User doesn't exist"
         });
     };
@@ -38,7 +38,7 @@ const loginController = async (req, res) => {
     const match = await bcrypt.compare(password, user.password_hash);
 
     if (!match) {
-        return res.status(409).json({
+        return res.status(401).json({
             message: "Incorrect Password"
         })
     };
@@ -89,6 +89,9 @@ const unpublishedPostsController = async (req, res) => {
         where: {
             user_id: req.user.id,
             published: false
+        },
+        include: {
+            comments: true
         }
     });
 
@@ -130,10 +133,7 @@ const singlePostController = async (req, res) => {
     const post = await prisma.post.findUnique({
         where: {
             id: postId,
-            OR: [
-                {user_id: req.user.id},
-                {published: true}
-            ]
+            published: true
         }
     });
     if (!post) {
@@ -172,7 +172,8 @@ const likePost = async (req, res) => {
 
     await prisma.post.update({
         where: {
-            id: postId
+            id: postId,
+            published: true
         },
         data: {
             likes: {
@@ -194,7 +195,8 @@ const unlikePost = async (req, res) => {
 
     await prisma.post.update({
         where: {
-            id: postId
+            id: postId,
+            published: true
         },
         data: {
             likes: {
@@ -221,7 +223,7 @@ const deletePost = async (req, res) => {
         }
     })
 
-    return res.status(204).json({message: "comment deleted successfully"});
+    return res.status(200).json({message: "Post deleted successfully"});
 }
 
 const newCommentController = async (req, res) => {
@@ -264,10 +266,7 @@ const allPostComments = async (req, res) => {
         where: {
             post_id: postId,
             post: {
-                OR: [
-                    { published: true},
-                    { user_id: req.user.id}
-                ]
+                published: true
             }
         }
     });
@@ -288,7 +287,7 @@ const deleteComment = async (req, res) => {
         }
     });
 
-    return res.status(204).json({message: "comment deleted successfully"});
+    return res.status(200).json({message: "comment deleted successfully"});
 }
 
 const likeComment = async (req, res) => {
@@ -301,10 +300,7 @@ const likeComment = async (req, res) => {
         where: {
             id: commentId,
             post: {
-                OR: [
-                    { published: true},
-                    { user_id: req.user.id}
-                ]
+                published: true
             }
         },
         data: {
@@ -329,10 +325,7 @@ const unlikeComment = async (req, res) => {
         where: {
             id: commentId,
             post: {
-                OR: [
-                    { published: true},
-                    { user_id: req.user.id}
-                ]
+                published: true
             }
         },
         data: {
@@ -367,6 +360,7 @@ const getSelf = async (req, res) => {
             }
         }
     });
+    if (!user) { return res.status(404).json({ message: "user not found"})};
 
     return res.status(200).json(user);
 };

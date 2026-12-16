@@ -43,11 +43,11 @@ router.post("/logout", (req, res) => {
 });
 
 // routes for post(s)
-router.get("/posts", authenticateToken, allPostController);
+router.get("/posts", allPostController);
 
 router.get("/posts/unpublished", authenticateToken, unpublishedPostsController);
 
-router.get("/posts/:id", authenticateToken , singlePostController);
+router.get("/posts/:id", singlePostController);
 
 router.post("/posts", authenticateToken, isAuthor ,validate(newPostsValidation) , newPostController);
 
@@ -59,7 +59,7 @@ router.delete("/posts/:id", authenticateToken , deletePost);
 
 
 // routes for comments
-router.get("/posts/:id/comments", authenticateToken , allPostComments);
+router.get("/posts/:id/comments", allPostComments);
 
 router.post("/posts/:id/comments", authenticateToken , validate(newCommentsValidation) , newCommentController);
 
