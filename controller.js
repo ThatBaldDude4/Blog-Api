@@ -1,10 +1,21 @@
 import bcrypt from "bcrypt";
 import { prisma } from "./lib/prisma.js";
-import jwt from "jsonwebtoken";
 import "dotenv/config";
+import issueTokens from "./utils/auth/issueTokens.js";
+import generateAccessToken from "./utils/auth/generateAccessToken.js";
+import hashToken from "./utils/helperFunctions/hashToken.js";
+import jwt from "jsonwebtoken";
+
+const refreshCookieOptions = {
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+    maxAge: 1000 * 60 * 60 * 24 * 7
+}
 
 
 const signupController = async (req, res) => {
+    console.log("user attempted signin")
     const { username, password } = req.body;
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -13,11 +24,14 @@ const signupController = async (req, res) => {
             username,
             password_hash: hashedPassword
         }
-    })
-
-    return res.status(201).json({
-        message: "User created successfully"
     });
+
+    const { accessToken, refreshToken } = await issueTokens(user);
+
+    res.cookie("refreshToken", refreshToken, {
+        ...refreshCookieOptions
+    });
+    return res.status(201).json({ accessToken });
 }
 
 const loginController = async (req, res) => {
@@ -43,18 +57,31 @@ const loginController = async (req, res) => {
         })
     };
 
-    const accessToken = jwt.sign(
-        {
-            id: user.id,
-            username: user.username
-        }, 
-        process.env.TOKEN_SECRET_KEY,
-        { expiresIn: "1h"}
-    );
+    const { accessToken, refreshToken } = await issueTokens(user);
+    
+    res.cookie("refreshToken", refreshToken, {
+        ...refreshCookieOptions
+    });
+    return res.status(200).json({ accessToken, refreshToken })
+}
 
-    return res.json({
-        accessToken: accessToken
-    })
+const logoutController = async (req, res) => {
+    const refreshToken = req.cookies.refreshToken;
+
+    if (refreshToken) {
+        await prisma.token.deleteMany({
+            where: {
+                token_hash: hashToken(refreshToken)
+            }
+        });
+    };
+
+    res.clearCookie("refreshToken", {
+        httpOnly: true,
+        sameSite: "lax"
+    });
+
+    res.sendStatus(200);
 }
 
 const newPostController = async (req, res) => {
@@ -77,10 +104,20 @@ const allPostController = async (req, res) => {
             published: true
         },
         include: {
-            comments: true
+            author: {
+                select: {
+                    id: true,
+                    username: true
+                }
+            },
+            comments: {
+                select: {
+                    id: true,
+                    user_id: true
+                }
+            }
         }
     });
-
     return res.status(200).json(posts);
 };
 
@@ -134,6 +171,14 @@ const singlePostController = async (req, res) => {
         where: {
             id: postId,
             published: true
+        },
+        include: {
+            author: {
+                select: {
+                    id: true,
+                    username: true
+                }
+            }
         }
     });
     if (!post) {
@@ -267,6 +312,14 @@ const allPostComments = async (req, res) => {
             post_id: postId,
             post: {
                 published: true
+            }
+        },
+        include: {
+            author: {
+                select: {
+                    id: true,
+                    username: true
+                }
             }
         }
     });
@@ -404,7 +457,7 @@ const deleteUser = async (req, res) => {
             password_hash: true
         }
     });
-    if (!requestedUser) { return res.sendStatus(400)};
+    if (!requestedUser) { return res.status(401).json({message: "invalid user"})};
 
     const match = await bcrypt.compare(password, requestedUser.password_hash);
 
@@ -420,6 +473,36 @@ const deleteUser = async (req, res) => {
     });
 
     return res.status(200).json({message: "User deleted successfully"});
+};
+
+
+const refreshTokenController = async (req, res) => {
+    const { refreshToken } = req.cookies;
+    if (!refreshToken) return res.status(401).json({message: "invalid rt"});
+
+    try {
+        jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET)
+    } catch {
+        return res.status(401).json({message: "invalid rt not found"});
+    };
+
+    const stored = await prisma.token.findUnique({
+        where: {
+            token_hash: hashToken(refreshToken)
+        },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    username: true
+                }
+            }
+        }
+    });
+    if (!stored) return res.status(401).json({message: "t not found"});
+
+    const accessToken = generateAccessToken(stored.user);
+    return res.json({ accessToken });
 };
 
 export {
@@ -442,4 +525,6 @@ export {
     deleteUser,
     unpublishedPostsController,
     updatePublication,
+    refreshTokenController,
+    logoutController
 }
