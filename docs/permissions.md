@@ -34,7 +34,7 @@ Authors inherit all permissions granted to authenticated users.
 | Unlike unpublished content | No | No | No |
 | **Users** | | | |
 | Retrieve own user record | No | Yes | Yes |
-| Retrieve another user's public profile | No | Yes | Yes |
+| Retrieve another user's public profile | Yes | Yes | Yes |
 | Delete own account | No | Yes | Yes |
 | Delete another user's account | No | No | No |
 
