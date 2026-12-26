@@ -18,7 +18,9 @@ import {
     userController,
     deleteUser,
     updatePublication,
-    unpublishedPostsController
+    unpublishedPostsController,
+    refreshTokenController,
+    logoutController
 } from "./controller.js";
 import authenticateToken from "./utils/middleware/authenticateToken.js";
 import {
@@ -36,11 +38,7 @@ router.post("/login", validate(userAuthValidation), loginController);
 
 router.post("/sign-up", validate(userAuthValidation), signupController)
 
-router.post("/logout", (req, res) => {
-    return res.status(501).json({
-        message: "Not implemented"
-    });
-});
+router.post("/logout", logoutController);
 
 // routes for post(s)
 router.get("/posts", allPostController);
@@ -79,8 +77,12 @@ router.delete("/posts/:id/likes", authenticateToken , unlikePost);
 // routes for users
 router.get("/user/self", authenticateToken, getSelf)
 
-router.get("/user/:id", authenticateToken, userController )
+router.get("/user/:id", userController )
 
-router.delete("/user/:id", authenticateToken, validate(userAuthValidation), deleteUser )
+router.delete("/user/:id", authenticateToken, validate(userAuthValidation), deleteUser );
+
+
+// refresh token
+router.post("/token", refreshTokenController)
 
 export default router;
