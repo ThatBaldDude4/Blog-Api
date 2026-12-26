@@ -1,11 +1,21 @@
 import express from "express";
 import router from "./router.js";
+import cors from "cors";
 import "dotenv/config";
+import cookieParser from "cookie-parser";
 
 // initialize app and setup request parsing
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// enable cors
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}))
+
+app.use(cookieParser());
 
 app.get("/", (req, res) => {
     return res.json({
@@ -15,9 +25,9 @@ app.get("/", (req, res) => {
             posts: "/posts",
             users: "/users"
         }
-    });
+    }); 
 });
-
+ 
 app.use(router);
 
 app.use((err, req, res, next) => {
