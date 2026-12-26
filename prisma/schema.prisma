@@ -19,6 +19,7 @@ model User {
 
     posts Post[]
     comments Comment[]
+    token Token[]
 }
 
 model Post {
@@ -49,4 +50,13 @@ model Comment {
 
     user_id Int
     author User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model Token {
+    id Int @id @default(autoincrement())
+    token_hash String @unique
+    created_at DateTime @default(now())
+
+    user_id Int
+    user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }
