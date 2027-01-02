@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import crypto from "node:crypto";
 
 export default function generateRefreshToken(user) {
     const token = jwt.sign(
@@ -7,7 +8,10 @@ export default function generateRefreshToken(user) {
             username: user.username
         }, 
         process.env.REFRESH_TOKEN_SECRET,
-        { expiresIn: "7d"}
+        { 
+            expiresIn: "7d",
+            jwtid: crypto.randomUUID()
+        }
     );
 
     return token;
