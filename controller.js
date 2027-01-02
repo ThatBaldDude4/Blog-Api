@@ -62,7 +62,7 @@ const loginController = async (req, res) => {
     res.cookie("refreshToken", refreshToken, {
         ...refreshCookieOptions
     });
-    return res.status(200).json({ accessToken, refreshToken })
+    return res.status(200).json({ accessToken })
 }
 
 const logoutController = async (req, res) => {
@@ -114,6 +114,11 @@ const allPostController = async (req, res) => {
                 select: {
                     id: true,
                     user_id: true
+                }
+            },
+            _count: {
+                select: {
+                    likes: true
                 }
             }
         }
@@ -177,6 +182,11 @@ const singlePostController = async (req, res) => {
                 select: {
                     id: true,
                     username: true
+                }
+            },
+            _count: {
+                select: {
+                    likes: true
                 }
             }
         }
@@ -295,6 +305,14 @@ const newCommentController = async (req, res) => {
                     id: req.user.id
                 }
             }
+        },
+        include: {
+            author: {
+                select: {
+                    id: true,
+                    username: true
+                }
+            }
         }
     });
 
@@ -319,6 +337,11 @@ const allPostComments = async (req, res) => {
                 select: {
                     id: true,
                     username: true
+                }
+            },
+            _count: {
+                select: {
+                    likes: true
                 }
             }
         }
@@ -401,6 +424,7 @@ const getSelf = async (req, res) => {
         select: {
             username: true,
             is_author: true,
+            id: true,
             liked_posts: {
                 select: {
                     id: true
